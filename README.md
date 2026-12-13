@@ -1,5 +1,7 @@
 # Worktree
 
+[![CI/CD](https://github.com/J64D/worktreespace/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/J64D/worktreespace/actions/workflows/ci-cd.yml)
+
 Ambiente inicial de gestão de projetos com painel executivo, acompanhamento de entregas e uma área de auditoria preditiva. A interface abre diretamente em `index.html`; não exige etapa de build.
 
 ## O que está pronto
