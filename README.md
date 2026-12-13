@@ -1,46 +1,113 @@
-# Worktree
+<p align="center">
+  <img src="assets/banner.jpg" alt="WorktreeSpace — Gestão e Análise de Risco" width="100%" />
+</p>
 
-[![CI/CD](https://github.com/J64D/worktreespace/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/J64D/worktreespace/actions/workflows/ci-cd.yml)
+<h1 align="center">WorktreeSpace</h1>
 
-Ambiente inicial de gestão de projetos com painel executivo, acompanhamento de entregas e uma área de auditoria preditiva. A interface abre diretamente em `index.html`; não exige etapa de build.
+<p align="center">
+  <strong>Gestão de projetos com auditoria preditiva</strong> — saúde do portfólio, riscos de prazo e capacidade da equipe em um painel só.
+</p>
 
-## O que está pronto
+<p align="center">
+  <a href="https://github.com/J64D/worktreespace/actions/workflows/ci-cd.yml"><img src="https://github.com/J64D/worktreespace/actions/workflows/ci-cd.yml/badge.svg" alt="CI/CD" /></a>
+  <img src="https://img.shields.io/badge/HTML5-sem%20build-E34F26?logo=html5&logoColor=white" alt="HTML5" />
+  <img src="https://img.shields.io/badge/CSS3-redesign%20pr%C3%B3prio-1572B6?logo=css3&logoColor=white" alt="CSS3" />
+  <img src="https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black" alt="JavaScript" />
+  <img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white" alt="Docker" />
+  <img src="https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/MongoDB-8-47A248?logo=mongodb&logoColor=white" alt="MongoDB" />
+  <img src="https://img.shields.io/badge/licen%C3%A7a-MIT-green" alt="MIT" />
+</p>
 
-- Visão geral com indicadores, projetos, atividade e entregas.
-- Cadastro de projetos, busca, filtros e exportação CSV.
-- Área de auditoria com sinais ilustrativos e espaço para previsões da API.
-- Conector configurável para a API que você desenvolveu.
-- PostgreSQL e MongoDB locais via Docker Compose, com volumes persistentes.
+<p align="center">
+  <a href="https://j64d.github.io/worktreespace/"><strong>▶ Ver ao vivo</strong></a>
+</p>
 
-## Executar os bancos
+![Painel do WorktreeSpace em funcionamento](assets/screenshot.png)
 
-1. Copie `.env.example` para `.env` e ajuste as credenciais locais.
-2. Inicie os serviços: `docker compose up -d`.
-3. Acompanhe os serviços: `docker compose ps`.
-4. Os dados ficam nos volumes `postgres_data` e `mongo_data`. Os scripts de inicialização do PostgreSQL são executados apenas quando o volume é criado pela primeira vez.
+## O que é
 
-O PostgreSQL mantém os dados relacionais de projetos, tarefas e achados de auditoria. O MongoDB fica disponível para a sua API armazenar documentos de evidência, snapshots de análise e trilhas de eventos com formatos variáveis. A API é responsável por persistir e sincronizar os dados; a página não acessa os bancos diretamente.
+O WorktreeSpace é um painel de gestão de projetos pensado para enxergar problema **antes** dele virar atraso: além do acompanhamento clássico (projetos, progresso, prazos, responsáveis), ele tem uma área de **auditoria preditiva** que sinaliza risco de prazo, equipe no limite e queda de saúde do portfólio — com probabilidade e ação sugerida para cada alerta.
 
-## Conectar sua API
+A interface é 100% estática (HTML, CSS e JavaScript vanilla, sem build) e conversa com uma API externa configurável. Os bancos locais (PostgreSQL + MongoDB) sobem com um comando via Docker Compose.
 
-Na interface, abra **Configurações**, informe a URL base e salve. O conector espera estes endpoints:
+## Funcionalidades
+
+- **Visão geral executiva** — resumo do dia, saúde do portfólio, projetos ativos, tarefas concluídas e riscos identificados.
+- **Gestão de projetos** — cadastro, busca, filtros por status, progresso, responsáveis, prazos e exportação CSV.
+- **Auditoria preditiva** — radar de riscos com probabilidade, nível e ação recomendada por sinal.
+- **Relatórios** — consolidação de progresso por projeto.
+- **Conector de API** — aponte para a sua API em Configurações; o painel sincroniza projetos e previsões.
+- **Persistência local** — sem API, os dados ficam no `localStorage` do navegador (modo demonstração).
+- **CI/CD** — GitHub Actions valida sintaxe, arquivos essenciais e o `docker compose config`, e publica no GitHub Pages a cada push na `main`.
+
+## Como rodar
+
+### Só a interface (30 segundos)
+
+```bash
+git clone https://github.com/J64D/worktreespace.git
+cd worktreespace
+# abra o index.html no navegador, ou sirva a pasta:
+npx serve .
+```
+
+### Com os bancos locais (Docker)
+
+```bash
+cp .env.example .env   # ajuste as credenciais locais
+docker compose up -d   # PostgreSQL 17 + MongoDB 8, com healthchecks
+docker compose ps
+```
+
+Os dados persistem nos volumes `postgres_data` e `mongo_data`. O PostgreSQL guarda os dados relacionais (projetos, tarefas, achados de auditoria); o MongoDB fica para documentos de evidência, snapshots de análise e trilhas de eventos. A página **não** acessa os bancos diretamente — quem persiste e sincroniza é a sua API.
+
+## Conectando sua API
+
+Em **Configurações**, informe a URL base (e, se precisar, o cabeçalho de autenticação, enviado como `Authorization` e mantido só na sessão). O conector espera:
 
 | Método | Endpoint | Uso |
 | --- | --- | --- |
-| `GET` | `/api/projects` | Retorna a lista de projetos |
+| `GET` | `/api/projects` | Lista de projetos |
 | `POST` | `/api/projects` | Cria um projeto |
-| `GET` | `/api/audit/predictions` | Retorna os sinais preditivos |
+| `GET` | `/api/audit/predictions` | Sinais preditivos |
 
-Formato mínimo de projeto: `{ "id": "...", "name": "...", "description": "...", "progress": 50, "status": "Em andamento", "owners": ["Nome"], "due": "2026-10-18", "health": "Saudável" }`.
+Projeto (mínimo): `{ "id": "...", "name": "...", "description": "...", "progress": 50, "status": "Em andamento", "owners": ["Nome"], "due": "2026-10-18", "health": "Saudável" }`
 
-Formato mínimo de sinal: `{ "title": "...", "project": "...", "detail": "...", "probability": 78, "level": "Alto", "action": "Revisar cronograma" }`.
+Sinal (mínimo): `{ "title": "...", "project": "...", "detail": "...", "probability": 78, "level": "Alto", "action": "Revisar cronograma" }`
 
-As respostas podem ser arrays JSON. Se a sua API usa outro formato, ajuste a camada `syncFromApi` em `app.js` ao seu contrato. Para autenticação, o campo opcional **Cabeçalho de autenticação** é enviado como `Authorization`; o valor fica apenas na sessão atual do navegador. Configure CORS na sua API para permitir a origem da interface. Em produção, sirva esta página por HTTPS e mantenha credenciais de banco exclusivamente no servidor.
+As respostas podem ser arrays JSON. Formato diferente? Ajuste a camada `syncFromApi` em `app.js`. Lembre de liberar CORS na API para a origem da interface e, em produção, servir tudo por HTTPS.
 
-## Auditoria preditiva
+> **Transparência:** os alertas pré-carregados são exemplos estáticos para demonstrar a interface — as probabilidades não vêm de dados reais. Para previsões reais, implemente `/api/audit/predictions` usando histórico de tarefas, variação de progresso, dependências e capacidade da equipe, exibindo fatores e período de referência junto a cada previsão.
 
-Os alertas pré-carregados são exemplos estáticos para demonstrar a interface; as probabilidades não foram calculadas a partir de dados reais. Para previsões reais, implemente `/api/audit/predictions` na sua API usando histórico de tarefas, variação de progresso, dependências e capacidade da equipe. Grave os dados operacionais relacionais no PostgreSQL e evidências ou snapshots flexíveis no MongoDB conforme a necessidade do modelo. Mostre fatores e período de referência junto a cada previsão para que a equipe consiga revisar o resultado.
+## Estrutura do projeto
 
-## Persistência da demonstração
+```
+worktreespace/
+├── index.html            # interface (páginas: visão geral, projetos, auditoria, relatórios)
+├── styles.css            # base visual
+├── redesign.css          # identidade atual (verde neon / fundo escuro)
+├── app.js                # estado, renderização, filtros, conector de API
+├── assets/               # logo, banner, favicon e screenshot
+├── docker-compose.yml    # PostgreSQL 17 + MongoDB 8 (healthchecks + volumes)
+├── infra/postgres/       # script de inicialização do banco
+├── .github/workflows/    # CI/CD (checks + deploy no GitHub Pages)
+├── CONTRIBUTING.md
+└── LICENSE               # MIT
+```
 
-Sem API conectada, projetos novos e alterações do navegador ficam em `localStorage` e não são compartilhados entre pessoas. Os dados de exemplo são apenas conteúdo de demonstração. A tela não implementa autenticação, permissões de equipe, execução de modelo preditivo ou escrita direta nos bancos.
+## Roadmap
+
+- [ ] API de referência (Node.js + TypeScript) implementando o contrato acima
+- [ ] Autenticação e permissões de equipe
+- [ ] Modelo preditivo real sobre histórico de tarefas
+- [ ] Testes automatizados da lógica do painel
+- [ ] Tema claro/escuro alternável
+
+## Contribuindo
+
+Veja o [CONTRIBUTING.md](CONTRIBUTING.md). Issues e PRs são bem-vindos — especialmente acessibilidade, novos sinais de auditoria e testes.
+
+## Licença
+
+[MIT](LICENSE) © Jarod da Silva Pereira
