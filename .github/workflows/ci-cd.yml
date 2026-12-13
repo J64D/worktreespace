@@ -1,0 +1,56 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sintaxe do JavaScript
+        run: node --check app.js
+      - name: Validar docker-compose
+        run: docker compose config --quiet
+      - name: Arquivos essenciais presentes
+        run: |
+          for f in index.html app.js styles.css redesign.css docker-compose.yml .env.example; do
+            test -f "$f" || { echo "faltando: $f"; exit 1; }
+          done
+          echo "todos os arquivos essenciais presentes"
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: ci
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Preparar artefato do site estático
+        run: |
+          mkdir -p _site
+          cp index.html app.js styles.css redesign.css _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
